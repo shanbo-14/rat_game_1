@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>熄燈以後</title>
+<meta name="description" content="你是一隻住在餐桌壓克力籠裡的小鼠。人類睡了，換你忙。">
+<meta name="theme-color" content="#e9dccb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="熄燈以後">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-state="load">
+<canvas id="view" tabindex="0" aria-label="遊戲畫面"></canvas>
+
+<main id="title">
+  <div class="sheet">
+    <h1>熄燈以後</h1>
+    <p class="lead">你住在餐桌上的壓克力籠裡。人類睡了，換你忙。</p>
+    <div id="petSlot"><div id="pets" role="radiogroup" aria-label="選一隻"></div></div>
+    <p class="note"><b id="petName"></b><span id="petNote"></span></p>
+    <div class="go">
+      <button id="start" class="primary" type="button" disabled>正在鋪墊材…</button>
+      <button class="quiet" type="button" data-help>怎麼玩</button>
+      <button id="install" class="quiet" type="button" hidden>安裝到裝置</button>
+    </div>
+  </div>
+</main>
+
+<div id="hud" inert>
+  <section id="body" aria-label="身體狀況">
+    <div class="pouch"><span id="pouchLabel">頰囊</span><i id="pouchBar" class="bar"></i><b id="pouchN">0/20</b></div>
+    <div class="needs">
+      <div id="n-food" role="meter" aria-label="飽足" aria-valuemin="0" aria-valuemax="100"><span>飽</span><i class="bar"></i></div>
+      <div id="n-water" role="meter" aria-label="水分" aria-valuemin="0" aria-valuemax="100"><span>水</span><i class="bar"></i></div>
+      <div id="n-energy" role="meter" aria-label="體力" aria-valuemin="0" aria-valuemax="100"><span>力</span><i class="bar"></i></div>
+      <div id="n-clean" role="meter" aria-label="乾淨" aria-valuemin="0" aria-valuemax="100"><span>淨</span><i class="bar"></i></div>
+    </div>
+  </section>
+  <div id="alarm" role="status"><span id="clock">22:00</span><em>人類醒了</em></div>
+  <nav aria-label="工具">
+    <button id="bPet" type="button" title="換一隻" aria-label="換一隻"><svg viewBox="0 0 24 24"><circle cx="6.5" cy="7" r="3"/><circle cx="17.5" cy="7" r="3"/><path d="M12 6c5 0 8 3.4 8 7.5S16.5 20 12 20s-8-2.4-8-6.5S7 6 12 6z"/><path d="M9 12.5v.6M15 12.5v.6M10.5 16c.8.8 2.2.800 3 0"/></svg></button>
+    <button id="bView" type="button" title="鼠眼視角" aria-label="鼠眼視角" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button id="bLamp" type="button" title="開燈／夜燈" aria-label="開大燈" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.8.600 1 1.300 1 2.100h5c0-.8.200-1.500 1-2.100A6 6 0 0 0 12 3z"/></svg></button>
+    <button id="bMute" type="button" title="靜音" aria-label="靜音" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="cut" d="M15.5 9.5l5 5m0-5l-5 5"/></svg></button>
+    <button type="button" title="怎麼玩" aria-label="怎麼玩" data-help><svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .500-1.5 1.1-1.5 2.3M12 18v.4"/></svg></button>
+  </nav>
+  <section id="today"><button id="taskBtn" type="button" aria-expanded="false" aria-controls="tasks">今晚想做的事 <b id="taskN">0/8</b></button><ul id="tasks"></ul></section>
+  <p id="hint"></p>
+  <div id="joy" aria-hidden="true"><i id="knob"></i></div>
+  <div id="pad">
+    <div id="more" hidden>
+      <button class="act" data-a="KeyC" type="button">洗臉</button><button class="act" data-a="KeyT" type="button">抖毛</button><button class="act" data-a="KeyP" type="button">趴平</button><button class="act" data-a="KeyX" type="button">睡覺</button><button class="act" data-a="KeyG" type="button">叫人類</button>
+    </div>
+    <div class="grid">
+      <button class="act" data-a="Space" type="button">站起來</button><button class="act" data-a="KeyZ" type="button">打滾</button><button id="bMore" type="button" aria-expanded="false" aria-controls="more">更多</button>
+      <button class="act" data-a="KeyF" type="button">挖</button><button class="act" data-a="KeyR" type="button">推出來</button><button class="act" data-a="KeyQ" type="button" data-pouch>塞頰囊</button>
+      <button class="act big" data-a="KeyE" type="button">吃、喝</button>
+    </div>
+  </div>
+</div>
+<p id="toast" role="status" aria-live="polite"></p>
+
+<dialog id="help" aria-labelledby="helpT">
+  <h2 id="helpT">怎麼玩</h2>
+  <dl class="keys kb">
+    <div><dt>W A S D</dt><dd>走路，加 Shift 快跑</dd></div><div><dt>拖曳、滾輪</dt><dd>轉鏡頭、遠近</dd></div>
+    <div><dt>按住 E</dt><dd>吃東西、喝水</dd></div><div><dt>按住 Q</dt><dd data-pouch>塞頰囊</dd></div>
+    <div><dt>按住 R</dt><dd>把嘴裡的食物推出來</dd></div><div><dt>按住 F</dt><dd>挖墊材，邊走就鑽進去</dd></div>
+    <div><dt>按住 Z</dt><dd>打滾，在沙盆裡是洗沙澡</dd></div><div><dt>按住空白鍵</dt><dd>站起來張望</dd></div>
+    <div><dt>C、T</dt><dd>洗臉、抖毛</dd></div><div><dt>P、X</dt><dd>趴平、睡覺</dd></div>
+    <div><dt>G</dt><dd>叫人類加飼料（在餐桌上會抱你回籠子）</dd></div><div><dt>V</dt><dd>鼠眼視角</dd></div>
+    <div><dt>B、L、M、H</dt><dd>換一隻、開燈、靜音、說明</dd></div><div><dt>點牠一下</dt><dd>戳戳軟肉</dd></div>
+  </dl>
+  <dl class="keys tc">
+    <div><dt>左下搖桿</dt><dd>走路，推到底快跑</dd></div><div><dt>拖曳、雙指</dt><dd>轉鏡頭、遠近</dd></div><div><dt>右下按鈕</dt><dd>吃喝、塞食物、挖、打滾，都要按住</dd></div><div><dt>更多</dt><dd>洗臉、抖毛、趴平、睡覺、叫人類</dd></div><div><dt>點牠一下</dt><dd>戳戳軟肉</dd></div>
+  </dl>
+  <h3>不用按鍵的事</h3>
+  <ul><li>對著平台、木拱隧道一直走，會抓著爬上去。</li><li>二樓平台右側有爬梯可以走上去。</li><li>走進滾輪就會開始跑；跑快了突然停下，會被輪子帶著盪。</li><li>走到透明管道口可以鑽進去走。</li><li>走到格紋桌布邊，可以鑽到底下躲。</li><li>在衣服堆上按 F（手機按「挖」）鑽進衣服裡，再按一次鑽出來。</li><li>每晚的任務從任務庫隨機抽 8 件。</li><li>籠子右前方有個小門，斜坡通到餐桌。</li><li>在餐桌前緣中間一直往外推，會掉進衣服堆。</li><li>掉到地板後，走到桌邊垂下來的條紋毛巾底下往前推，自己爬回餐桌。</li><li>聽到腳步聲就回籠子，或躲到倒蓋的書底下。</li></ul>
+  <button class="primary" type="button" data-close>知道了</button>
+</dialog>
+<dialog id="swap" aria-labelledby="swapT"><h2 id="swapT">換一隻</h2><div id="swapSlot"></div><button class="primary" type="button" data-close>就牠</button></dialog>
+<dialog id="ios" aria-labelledby="iosT"><h2 id="iosT">安裝到主畫面</h2><p>用 Safari 開啟這一頁，點「分享」，再選「加入主畫面」。之後沒有網路也能玩。</p><button class="primary" type="button" data-close>好</button></dialog>
+<dialog id="dawn" aria-labelledby="dawnTitle"><h2 id="dawnTitle">天亮了</h2><dl id="dawnBody" class="sum"></dl><button id="next" class="primary" type="button">下一個晚上</button></dialog>
+<noscript>這個遊戲需要開啟 JavaScript。</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
